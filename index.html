@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Desafío de Cumpleaños</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+            user-select: none;
+        }
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #f3f4f6;
+            color: #1f2937;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        /* Fondo de banderas lésbicas cayendo */
+        #rain-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+        .flag {
+            position: absolute;
+            width: 30px;
+            height: 18px;
+            display: flex;
+            flex-direction: column;
+            border-radius: 2px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            animation: fall linear infinite;
+        }
+        .flag-stripe { flex: 1; width: 100%; }
+        .stripe-1 { background-color: #d62800; }
+        .stripe-2 { background-color: #ff9b55; }
+        .stripe-3 { background-color: #ffffff; }
+        .stripe-4 { background-color: #d462a6; }
+        .stripe-5 { background-color: #a50062; }
+
+        @keyframes fall {
+            0% { transform: translateY(-50px) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(105vh) rotate(360deg); opacity: 0.6; }
+        }
+
+        /* Interfaz del Juego */
+        .game-box {
+            width: 90%;
+            max-width: 440px;
+            background: #ffffff;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+            overflow: hidden;
+            text-align: center;
+            position: relative;
+            z-index: 10;
+        }
+        .game-header {
+            background-color: #374151;
+            color: #ffffff;
+            padding: 12px;
+            font-size: 11pt;
+            font-weight: bold;
+            display: flex;
+            justify-content: space-around;
+        }
+        .instructions {
+            padding: 15px;
+            font-size: 10pt;
+            color: #4b5563;
+            background-color: #f9fafb;
+            border-bottom: 1px solid #e5e7eb;
+            margin: 0;
+        }
+
+        /* Tablero de agujeros (3x3) */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            padding: 20px;
+            background: #ffffff;
+        }
+        .hole {
+            background: #e5e7eb;
+            aspect-ratio: 1;
+            border-radius: 50%;
+            position: relative;
+            overflow: hidden;
+            border: 3px solid #d1d5db;
+            box-shadow: inset 0 4px 6px rgba(0,0,0,0.15);
+        }
+
+        /* El objetivo que aparece (Tarta / Emoji) */
+        .target {
+            width: 70%;
+            height: 70%;
+            position: absolute;
+            left: 15%;
+            bottom: -100%;
+            font-size: 28pt;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            transition: bottom 0.1s ease-out;
+        }
+        .hole.active .target {
+            bottom: 15%;
+        }
+
+        /* Pantalla de Ganador (Modal) */
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(3px);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+        }
+        .modal {
+            background: #ffffff;
+            border-radius: 10px;
+            width: 85%;
+            max-width: 380px;
+            padding: 25px;
+            text-align: center;
+            box-shadow: 0 20px 25px rgba(0,0,0,0.2);
+            animation: popUp 0.3s ease-out;
+        }
+        @keyframes popUp {
+            from { transform: scale(0.9); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+        .modal h2 {
+            margin: 0 0 10px 0;
+            color: #111827;
+            font-size: 15pt;
+        }
+        .friend-photo {
+            width: 100%;
+            max-height: 280px;
+            object-fit: cover;
+            border-radius: 6px;
+            margin-top: 15px;
+            border: 1px solid #e5e7eb;
+        }
+    </style>
+</head>
+<body>
+
+<div id="rain-container"></div>
+
+<div class="game-box">
+    <div class="game-header">
+        <div>Puntos: <span id="score">0</span>/10</div>
+        <div>Tiempo: <span id="time">30</span>s</div>
+    </div>
+    <p class="instructions">¡Caza 10 tartas de cumpleaños antes de que se agote el tiempo para desbloquear tu regalo!</p>
+    
+    <div class="grid">
+        <div class="hole"><div class="target">🎂</div></div>
+        <div class="hole"><div class="target">💩</div></div>
+        <div class="hole"><div class="target">🎂</div></div>
+        <div class="hole"><div class="target">💩</div></div>
+        <div class="hole"><div class="target">🎂</div></div>
+        <div class="hole"><div class="target">💩</div></div>
+        <div class="hole"><div class="target">🎂</div></div>
+        <div class="hole"><div class="target">💩</div></div>
+        <div class="hole"><div class="target">🎂</div></div>
+    </div>
+</div>
+
+<div class="overlay" id="modalOverlay">
+    <div class="modal">
+        <h2>¡Feliz cumple cabrona! 🎉</h2>
+        <p style="font-size: 10pt; margin: 0; color: #6b7280;">si lo lees eres 100% lesbiana</p>
+        <img class="friend-photo" src="https://i.postimg.cc/mDkpMv3W/20241218-112950.jpg" alt="Foto de cumpleañera">
+    </div>
+</div>
+
+<script>
+    const holes = document.querySelectorAll('.hole');
+    const scoreDisplay = document.getElementById('score');
+    const timeDisplay = document.getElementById('time');
+    const overlay = document.getElementById('modalOverlay');
+    const rainContainer = document.getElementById('rain-container');
+
+    let score = 0;
+    let timeLeft = 25;
+    let gameTimer;
+    let moleTimer;
+    let lastHole;
+
+    // 1. Iniciar lluvia de banderas lésbicas de fondo
+    function createFlags() {
+        for (let i = 0; i < 20; i++) {
+            const flag = document.createElement('div');
+            flag.className = 'flag';
+            for (let j = 1; j <= 5; j++) {
+                const stripe = document.createElement('div');
+                stripe.className = `flag-stripe stripe-${j}`;
+                flag.appendChild(stripe);
+            }
+            flag.style.left = Math.random() * 100 + 'vw';
+            flag.style.animationDelay = Math.random() * 5 + 's';
+            flag.style.animationDuration = (Math.random() * 3 + 4) + 's';
+            rainContainer.appendChild(flag);
+        }
+    }
+    createFlags();
+
+    // 2. Lógica del Juego
+    function randomHole() {
+        const idx = Math.floor(Math.random() * holes.length);
+        const hole = holes[idx];
+        if (hole === lastHole) return randomHole();
+        lastHole = hole;
+        return hole;
+    }
+
+    function showMole() {
+        const hole = randomHole();
+        hole.classList.add('active');
+        
+        // Tiempo que se queda la tarta visible (se vuelve más rápido según anotas)
+        const speed = Math.max(400, 1000 - (score * 60)); 
+        
+        moleTimer = setTimeout(() => {
+            hole.classList.remove('active');
+            if (score < 10 && timeLeft > 0) showMole();
+        }, speed);
+    }
+
+    function startGame() {
+        showMole();
+        gameTimer = setInterval(() => {
+            timeLeft--;
+            timeDisplay.textContent = timeLeft;
+            
+            if (timeLeft <= 0 || score >= 10) {
+                endGame();
+            }
+        }, 1000);
+    }
+
+    function whack(e) {
+        if(!e.isTrusted) return; // Evita trampas automatizadas
+        score++;
+        this.parentNode.classList.remove('active');
+        scoreDisplay.textContent = score;
+        
+        if (score >= 10) {
+            endGame();
+        }
+    }
+
+    function endGame() {
+        clearInterval(gameTimer);
+        clearTimeout(moleTimer);
+        holes.forEach(h => h.classList.remove('active'));
+        // Da igual si se quedó sin tiempo o llegó a 10, ¡siempre gana!
+        overlay.style.display = 'flex';
+    }
+
+    // Escuchar los clics/toques en las tartas
+    document.querySelectorAll('.target').forEach(mole => {
+        mole.addEventListener('click', whack);
+        mole.addEventListener('touchstart', whack);
+    });
+
+    // Arranca automáticamente al cargar la página
+    window.onload = startGame;
+</script>
+
+</body>
+</html>
